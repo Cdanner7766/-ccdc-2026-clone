@@ -179,6 +179,35 @@ Detailed script index (by path):
 	- `svc_enum.sh`: service-specific enumeration helper (SSH/FTP/NGINX/APACHE/SMB) — pass service name: `bash Linux/inventory/svc_enum.sh NGINX`.
 	- `web.sh`: web-related inventory (notable files or checks); `bash Linux/inventory/web.sh`.
 
+Backup scripts:
+- Files: [Linux/backup](Linux/backup) — `backup.sh`, `restore.sh`
+- Purpose: archive and restore critical system configuration files (auth, SSH, network, web, firewall, cron, etc.).
+- Run:
+```bash
+# Create a backup archive
+sudo bash Linux/backup/backup.sh
+# or specify a custom output directory
+sudo bash Linux/backup/backup.sh /srv/backups
+
+# Preview what would be restored (dry run)
+sudo bash Linux/backup/restore.sh /root/.backups/backup_<timestamp>.tar.gz --dry-run
+
+# Restore from archive
+sudo bash Linux/backup/restore.sh /root/.backups/backup_<timestamp>.tar.gz
+```
+- Notes: backup archives are stored under `/root/.backups/` by default; restore overwrites live files — review the manifest inside each archive before restoring.
+
+- `Linux/backup/backup.sh`:
+	- Purpose: snapshot critical system files (users, SSH, network, firewall, web/DB configs, cron, systemd, Wazuh) into a timestamped `.tar.gz` archive.
+	- Privileges: root required.
+	- Example: `sudo bash Linux/backup/backup.sh`
+
+- `Linux/backup/restore.sh`:
+	- Purpose: extract a backup archive and copy files back to their original paths; supports `--dry-run` to preview changes without writing anything.
+	- Privileges: root required.
+	- Example: `sudo bash Linux/backup/restore.sh /root/.backups/backup_20240101_120000.tar.gz`
+	- Example (dry run): `sudo bash Linux/backup/restore.sh /root/.backups/backup_20240101_120000.tar.gz --dry-run`
+
 Safety reminders and recommended order:
 - Read scripts before running them. Many inventory scripts are read-only, but hardening scripts and Wazuh installers modify system configuration.
 - For non-destructive auditing, run inventory scripts first (no root where possible), then run monitoring/agent installs in controlled environments.
